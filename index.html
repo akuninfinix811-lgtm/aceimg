@@ -15,14 +15,12 @@
     box-sizing: border-box;
 }
 
-html,
-body {
+html, body {
     width: 100%;
     height: 100%;
     background: #000;
     font-family: Arial, sans-serif;
     overflow: hidden;
-    color: #fff;
 }
 
 .stream-box {
@@ -41,6 +39,21 @@ body {
     border: 0;
     background: #000;
 }
+
+/* LAPISAN KLIK IKLAN */
+.ad-click-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    background: transparent;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+/* Setelah iklan dibuka, overlay dihilangkan */
+.ad-click-layer.disabled {
+    display: none;
+}
 </style>
 </head>
 
@@ -55,6 +68,13 @@ body {
         allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
         allowfullscreen>
     </iframe>
+
+    <!-- AREA KLIK IKLAN -->
+    <div
+        id="ad-click-layer"
+        class="ad-click-layer"
+        aria-label="Klik untuk membuka iklan">
+    </div>
 
 </main>
 
@@ -662,7 +682,7 @@ const matches = {
 
 
 /* =====================================
-   LOAD PLAYER BERDASARKAN PARAMETER ID
+   LOAD PLAYER
 ===================================== */
 
 const params = new URLSearchParams(window.location.search);
@@ -678,35 +698,43 @@ const activeMatch = matches[matchId] || {
 
 document.title = "Sports77HD - " + activeMatch.title;
 
-const iframe = document.getElementById("video-iframe");
-
-if (iframe) {
-    iframe.src = activeMatch.src;
-}
+document.getElementById("video-iframe").src =
+    activeMatch.src;
 
 
 /* =====================================
-   IKLAN POPUP SAAT PLAYER DIKLIK
+   SISTEM POPUP IKLAN
 ===================================== */
 
 const AD_URL =
 "https://asiafilm.org/4/6aac2c72ae8eefdc862ecd3d7bd13181";
 
-let adAlreadyOpened = false;
+const adLayer = document.getElementById("ad-click-layer");
 
-const playerBox = document.querySelector(".stream-box");
+let adOpened = false;
 
-playerBox.addEventListener("click", function(event) {
+adLayer.addEventListener("click", function(event) {
 
-    if (adAlreadyOpened) {
+    event.preventDefault();
+
+    if (adOpened) return;
+
+    // Buka tab iklan langsung dari klik pengunjung
+    const adTab = window.open(AD_URL, "_blank");
+
+    if (!adTab) {
+        // Jika browser memblokir popup,
+        // tampilkan link iklan yang bisa diklik.
+        window.location.href = AD_URL;
         return;
     }
 
-    adAlreadyOpened = true;
+    adOpened = true;
 
-    window.open(AD_URL, "_blank");
+    // Aktifkan kembali kontrol video
+    adLayer.classList.add("disabled");
 
-}, true);
+}, { once: true });
 
 </script>
 
